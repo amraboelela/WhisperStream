@@ -43,11 +43,17 @@ App displays subtitles
 
 ### Core Components
 - **Audio Processing**: Receives fixed-size chunks from app (NOT responsible for capture)
-- **Voice Activity Detection (VAD)**: Detect speech start/end automatically
+- **Voice Activity Detection (VAD)**: WebRTC-based VAD for production-grade speech detection (aggressive mode, 30ms frames)
 - **Audio Buffering**: Accumulate chunks and manage segment buffering for optimal Whisper processing
 - **Segmenting Logic**: Determine speech boundaries and create complete segments
 - **Streaming Interface**: Provide callbacks/delegates for real-time transcription results
 - **SwiftWhisper Integration**: Clean separation - WhisperStream preprocesses, SwiftWhisper transcribes
+
+### VAD Implementation
+- Uses Google WebRTC VAD (via stasel/WebRTC package)
+- Configured for aggressive filtering (best for real-time scenarios)
+- 30ms frame length for balance between latency and accuracy
+- Falls back to simple energy-based detection if WebRTC VAD unavailable
 
 ### Audio Chunk Parameters
 - **Chunk Size**: 0.5 seconds (small enough for near-real-time, big enough for meaningful speech)

@@ -8,9 +8,13 @@ WhisperStream provides a complete audio preprocessing pipeline that receives aud
 
 Your app handles audio capture (microphone or ScreenCaptureKit), and WhisperStream handles everything else: VAD, buffering, segmenting, and transcription.
 
+### Audio Format Requirements
+
+WhisperStream expects mono PCM audio at 16kHz sample rate. Audio format conversion (resampling, channel mixing) should be handled by the app before sending chunks to WhisperStream.
+
 ## Features
 
-- **Voice Activity Detection (VAD)**: Automatically detects when speech starts and ends
+- **Voice Activity Detection (VAD)**: Production-grade WebRTC VAD automatically detects when speech starts and ends with high accuracy
 - **Audio Buffering**: Intelligently accumulates chunks and segments audio for optimal Whisper processing
 - **Streaming Transcription**: Real-time text delivery via callbacks
 - **Simple Integration**: Your app captures audio and sends chunks - WhisperStream handles the rest
@@ -50,7 +54,7 @@ import AVFoundation
 let stream = WhisperStream(modelPath: "path/to/whisper/model")
 
 // Set up transcription callback
-await stream.onTranscription { text in
+stream.onTranscription { text in
     print("Transcribed: \(text)")
 }
 
@@ -59,6 +63,7 @@ await stream.start()
 
 // Your app captures audio and sends chunks to WhisperStream
 // Recommended: 0.5 second chunks at 16kHz sample rate
+// processAudioChunk() is lightweight and non-blocking, safe to call from real-time audio callbacks
 let audioEngine = AVAudioEngine()
 let inputNode = audioEngine.inputNode
 let inputFormat = inputNode.outputFormat(forBus: 0)
@@ -87,10 +92,18 @@ await stream.stop()
 ## Dependencies
 
 - [SwiftWhisper](https://github.com/exPHAT/SwiftWhisper): OpenAI's Whisper speech recognition model for Swift
+- [WebRTC](https://github.com/stasel/WebRTC): Google WebRTC framework for production-grade voice activity detection
 
 ## Architecture
 
 WhisperStream follows a clear pipeline architecture:
+
+### Terminology
+
+- **Chunk**: Fixed-size audio buffers provided by the app (e.g., 0.5s)
+- **Segment**: Variable-length speech units formed by WhisperStream using VAD
+
+### Pipeline
 
 ```
 Your App
@@ -126,6 +139,10 @@ Your App (display subtitles)
 **SwiftWhisper:**
 - Receives audio segments
 - Returns transcription text
+
+### Design Philosophy
+
+WhisperStream prioritizes low latency while preserving transcription accuracy, making it suitable for real-time subtitles and live playback scenarios.
 
 ## License
 

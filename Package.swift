@@ -17,14 +17,18 @@ let package = Package(
     ],
     dependencies: [
         // Dependencies declare other packages that this package depends on.
-        .package(url: "https://github.com/amraboelela/SwiftWhisper", from: "1.0.0")
+        .package(url: "https://github.com/amraboelela/SwiftWhisper", from: "1.0.0"),
+        .package(url: "https://github.com/stasel/WebRTC.git", from: "114.5735.01")
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "WhisperStream",
-            dependencies: ["SwiftWhisper"]),
+            dependencies: [
+                "SwiftWhisper",
+                .product(name: "WebRTC", package: "WebRTC")
+            ]),
         .testTarget(
             name: "WhisperStreamTests",
             dependencies: ["WhisperStream"]),
